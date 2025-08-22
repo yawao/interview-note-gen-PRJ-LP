@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeForm();
     initializeScrollTracking();
     initializeCTATracking();
+    initializeSectionView();
 });
 
 // Form initialization
@@ -174,17 +175,26 @@ function initializeScrollTracking() {
 
 // CTA tracking
 function initializeCTATracking() {
+    // Legacy data-placement support
     document.querySelectorAll('[data-placement]').forEach(button => {
         button.addEventListener('click', function() {
             const placement = this.getAttribute('data-placement');
             trackEvent('click_cta', { placement });
         });
     });
+    
+    // New data-cta support
+    document.querySelectorAll('[data-cta]').forEach(element => {
+        element.addEventListener('click', function() {
+            const location = this.getAttribute('data-cta') || 'unknown';
+            trackEvent('cta_click', { location });
+        });
+    });
 }
 
 // Smooth scroll to form
 function scrollToForm() {
-    const registrationSection = document.getElementById('registration');
+    const registrationSection = document.getElementById('register') || document.getElementById('registration');
     if (registrationSection) {
         registrationSection.scrollIntoView({ 
             behavior: 'smooth',
@@ -199,6 +209,23 @@ function scrollToForm() {
             }
         }, 1000);
     }
+}
+
+// Section view tracking
+function initializeSectionView() {
+    const sections = document.querySelectorAll('section[id]');
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const sectionId = entry.target.id;
+                trackEvent('scroll_section_view', { section: sectionId });
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    sections.forEach(section => {
+        observer.observe(section);
+    });
 }
 
 // FAQ toggle
